@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import Hero from '../components/Hero';
 
@@ -28,9 +29,15 @@ export default function Gallery() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-            {images.map((src) => (
-              <div key={src} className="bg-white rounded shadow overflow-hidden">
-                <img src={src} alt="gallery" className="w-full h-56 object-cover" />
+            {images.map((src, i) => (
+              <div key={src} className="relative h-56 bg-white rounded shadow overflow-hidden">
+                <Image
+                  src={src}
+                  alt={`Chapter brochure page ${i + 1}`}
+                  fill
+                  sizes="(min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover"
+                />
               </div>
             ))}
           </div>
