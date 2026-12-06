@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: Frontend builds
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend/scholarship-scraper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/scholarship-scraper/package-lock.json
+      - run: npm ci
+      # Same build Vercel runs. Fails on compile errors and ESLint errors.
+      - run: npm run build
+
+  backend:
+    name: Backend starts
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12" # Vercel's Python runtime
+          cache: pip
+          cache-dependency-path: Backend/requirements.txt
+      # Catches a broken requirements file before Vercel does.
+      - run: pip install -r requirements.txt
+      # The app must import and serve without MONGO_URI: / answers 200 and
+      # the database routes report 503 instead of crashing the whole API.
+      - name: Smoke test
+        run: |
+          python - <<'EOF'
+          from api.index import app
+          c = app.test_client()
+          r = c.get("/")
+          assert r.status_code == 200, f"/ returned {r.status_code}"
+          r = c.get("/api/members/")
+          assert r.status_code == 503, f"/api/members/ returned {r.status_code}"
+          print("backend smoke test ok")
+          EOF
