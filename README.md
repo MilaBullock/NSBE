@@ -47,3 +47,36 @@ PORT=3001 npm run dev
 ```
 
 Then open http://localhost:3001.
+
+## Run the backend locally
+
+The frontend's scholarships page calls the Flask backend through its own
+`/api/scholarships` route. To see real data locally, run the backend too:
+
+```bash
+cd Backend
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+flask --app api.index run --port 8000
+```
+
+The frontend looks for the backend at `http://localhost:8000` unless
+`BACKEND_URL` is set. `MONGO_URI` is optional: without it the backend still
+starts, and only `/api/members` and `/api/points` return 503. See the
+`.env.example` file in each folder.
+
+## Deploy to Vercel
+
+The site is two Vercel projects from this one repo.
+
+| Project | Root Directory | Environment variables |
+|---|---|---|
+| Backend | `Backend` | `MONGO_URI` (optional), `FRONTEND_URL` (the frontend's URL) |
+| Frontend | `Frontend/scholarship-scraper` | `BACKEND_URL` (the backend's URL) |
+
+1. Deploy the backend first and copy its URL. Opening that URL should show
+   `{"message": "Welcome to the NSBE Backend!"}`.
+2. Deploy the frontend with `BACKEND_URL` set to that URL.
+3. Check `<frontend URL>/api/scholarships` returns scholarship data.
+
+Changing an environment variable only takes effect after a redeploy.

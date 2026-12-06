@@ -45,3 +45,6 @@ next-env.d.ts
 
 /src/app/firebase/serviceAccountKey.json
 
+
+# keep the template
+!.env.example

@@ -7,10 +7,15 @@ import logging
 import os
 
 # CORS Configuration
+# The frontend calls this API from its own server (src/app/api/*/route.js), so
+# CORS only matters for direct browser calls. FRONTEND_URL adds the live site's
+# address without a code change when the Vercel URL moves.
 allowed_origins = [
     "https://nsbe-frontend-1.vercel.app",
     "http://localhost:3000"
 ]
+if os.getenv("FRONTEND_URL"):
+    allowed_origins.append(os.getenv("FRONTEND_URL").rstrip("/"))
 CORS(app, resources={r"/*": {"origins": allowed_origins}})
 
 # Logging Setup

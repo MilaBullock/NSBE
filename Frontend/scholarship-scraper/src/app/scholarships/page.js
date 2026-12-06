@@ -5,11 +5,6 @@ import BackToHome from '../components/BackToHomeButton';
 
 // src/app/page.js
 export default function Home() {
-  const baseURL =
-    process.env.NODE_ENV === 'development'
-      ? 'http://localhost:3000'
-      : process.env.NEXT_PUBLIC_FRONTEND_URL;
-
   const [scholarships, setScholarships] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -18,9 +13,9 @@ export default function Home() {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${baseURL}/api/scholarships`);
-      console.log("PAGE JS: ", baseURL)
-      console.log("RESPONSE: ", response)
+      // Same-origin call to this app's own API route, which proxies to Flask.
+      // A relative path works locally and on any Vercel URL with no setting.
+      const response = await fetch('/api/scholarships');
       if (!response.ok) {
         throw new Error('Failed to fetch scholarships');
       }
