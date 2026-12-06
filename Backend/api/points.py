@@ -4,6 +4,11 @@ import logging
 
 points_bp = Blueprint("points", __name__)
 
+@points_bp.before_request
+def require_database():
+    if mongo is None:
+        return jsonify({"error": "Database not configured (MONGO_URI is not set)"}), 503
+
 PREDEFINED_EVENTS = {
     "General Body Meeting (GBM)": 10,
     "Workshop": 15,

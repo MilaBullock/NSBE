@@ -4,6 +4,11 @@ import logging
 
 members_bp = Blueprint("members", __name__)
 
+@members_bp.before_request
+def require_database():
+    if mongo is None:
+        return jsonify({"error": "Database not configured (MONGO_URI is not set)"}), 503
+
 @members_bp.route('/', methods=['GET'])
 def get_all_members():
     try:
